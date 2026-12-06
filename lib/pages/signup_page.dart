@@ -1,5 +1,4 @@
-import 'dart:math' as math;
-
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:melody/theme/app_colors.dart';
 import 'package:melody/widgets/auth_text_field.dart';
@@ -194,57 +193,12 @@ class _GoogleButton extends StatelessWidget {
             border: Border.all(color: AppColors.line),
           ),
           alignment: Alignment.center,
-          child: CustomPaint(
-            size: const Size.square(22),
-            painter: _GoogleMarkPainter(),
+          child: const FaIcon(
+            FontAwesomeIcons.google,
+            size: 22,
           ),
         ),
       ),
     );
   }
-}
-
-class _GoogleMarkPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = size.width * 0.2;
-    final rect = Rect.fromLTWH(
-      stroke / 2,
-      stroke / 2,
-      size.width - stroke,
-      size.height - stroke,
-    );
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.butt;
-
-    paint.color = const Color(0xFFEA4335);
-    canvas.drawArc(rect, math.pi * 0.85, math.pi * 0.7, false, paint);
-
-    paint.color = const Color(0xFFFBBC05);
-    canvas.drawArc(rect, math.pi * 0.52, math.pi * 0.35, false, paint);
-
-    paint.color = const Color(0xFF34A853);
-    canvas.drawArc(rect, math.pi * 0.08, math.pi * 0.46, false, paint);
-
-    paint.color = const Color(0xFF4285F4);
-    canvas.drawArc(rect, -math.pi * 0.18, math.pi * 0.4, false, paint);
-
-    paint
-      ..style = PaintingStyle.fill
-      ..color = const Color(0xFF4285F4);
-    canvas.drawRect(
-      Rect.fromLTWH(
-        size.width * 0.5,
-        size.height * 0.4,
-        size.width * 0.44,
-        stroke,
-      ),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
