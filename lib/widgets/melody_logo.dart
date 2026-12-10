@@ -14,7 +14,7 @@ class MelodyLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final logo = Image.asset(
-      'assets/icons/melody_logo.png',
+      'assets/icons/melody_logo_accent.png',
       height: height,
       fit: BoxFit.contain,
     );

@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:melody/models/account_role.dart';
 import 'package:melody/pages/signup_page.dart';
 import 'package:melody/theme/app_colors.dart';
+import 'package:melody/widgets/auth_back_button.dart';
 import 'package:melody/widgets/role_option_card.dart';
 
 class OnboardingMeetPage extends StatelessWidget {
   const OnboardingMeetPage({super.key});
 
-  void _openSignUp(BuildContext context) {
+  static const String routeName = AuthBackButton.roleRouteName;
+
+  void _openSignUp(BuildContext context, AccountRole role) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => const SignUpPage(),
+        builder: (context) => SignUpPage(role: role),
       ),
     );
   }
@@ -50,14 +54,14 @@ class OnboardingMeetPage extends StatelessWidget {
                 title: 'User',
                 description:
                     'Listen to your favorite songs, discover new artists and more.',
-                onPressed: () => _openSignUp(context),
+                onPressed: () => _openSignUp(context, AccountRole.user),
               ),
               const SizedBox(height: 16),
               RoleOptionCard(
                 title: 'Artist',
                 description:
                     'Share your music, reach new listeners and grow your audience.',
-                onPressed: () => _openSignUp(context),
+                onPressed: () => _openSignUp(context, AccountRole.artist),
               ),
             ],
           ),

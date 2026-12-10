@@ -1,12 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:melody/models/account_role.dart';
+import 'package:melody/pages/dashboard.dart';
+import 'package:melody/pages/signup_page.dart';
 import 'package:melody/theme/app_colors.dart';
+import 'package:melody/widgets/auth_back_button.dart';
 import 'package:melody/widgets/auth_text_field.dart';
 import 'package:melody/widgets/google_button.dart';
 import 'package:melody/widgets/melody_logo.dart';
 import 'package:melody/widgets/onboarding_button.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, required this.role});
+
+  final AccountRole role;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -19,19 +25,35 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
+      body:Stack(
+        children: [
+        Container(
+        height:170,
+        width:double.infinity,
+        decoration: const BoxDecoration(
+            color: AppColors.accent,
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(170),
+              bottomRight: Radius.circular(170),
+            )
+        ),
+      ),
+    SafeArea(
+        child: Stack(
+          children: [
+            SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(
-                child: MelodyLogo(
-                  color: null,
-                  height: 36,
-                ),
-              ),
-              const SizedBox(height: 40),
+          const Center(
+          child: MelodyLogo(
+          color: AppColors.white,
+            height: 36,
+          ),
+        ),
+      const SizedBox(height: 100),
+
               const Text(
                 'Welcome back',
                 textAlign: TextAlign.center,
@@ -104,7 +126,13 @@ class _LoginPageState extends State<LoginPage> {
               OnboardingButton(
                 label: 'Log In',
                 showArrow: false,
-                onPressed: () {},
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => const MyDashboard(),
+                      ),
+                    );
+                  },
               ),
               const SizedBox(height: 16),
               Row(
@@ -119,7 +147,13 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => SignUpPage(role: widget.role),
+                        ),
+                      );
+                    },
                     child: const Text(
                       'Sign up',
                       style: TextStyle(
@@ -158,6 +192,14 @@ class _LoginPageState extends State<LoginPage> {
             ],
           ),
         ),
+            const Align(
+              alignment: Alignment.topLeft,
+              child: AuthBackButton(),
+            ),
+          ],
+        ),
+      ),
+      ],
       ),
     );
   }

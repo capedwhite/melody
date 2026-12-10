@@ -55,6 +55,9 @@ class OnboardingYourMusicPage extends StatelessWidget {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
+                      settings: const RouteSettings(
+                        name: OnboardingMeetPage.routeName,
+                      ),
                       builder: (context) => const OnboardingMeetPage(),
                     ),
                   );

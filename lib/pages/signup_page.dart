@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:melody/models/account_role.dart';
 import 'package:melody/pages/login_page.dart';
 import 'package:melody/theme/app_colors.dart';
+import 'package:melody/widgets/auth_back_button.dart';
 import 'package:melody/widgets/auth_text_field.dart';
 import 'package:melody/widgets/google_button.dart';
 import 'package:melody/widgets/melody_logo.dart';
 import 'package:melody/widgets/onboarding_button.dart';
 
 class SignUpPage extends StatefulWidget {
-  const SignUpPage({super.key});
+  const SignUpPage({super.key, required this.role});
+
+  final AccountRole role;
 
   @override
   State<SignUpPage> createState() => _SignUpPageState();
@@ -20,19 +24,35 @@ class _SignUpPageState extends State<SignUpPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
+      body:Stack(
+       children: [
+         Container(
+           height:170,
+           width:double.infinity,
+           decoration: const BoxDecoration(
+             color: AppColors.accent,
+             borderRadius: BorderRadius.only(
+               bottomLeft: Radius.circular(170),
+               bottomRight: Radius.circular(170),
+             )
+           ),
+      ),
+
+        SafeArea(
+        child: Stack(
+          children: [
+            SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Center(
                 child: MelodyLogo(
-                  color: null,
+                  color: AppColors.white,
                   height: 36,
                 ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 100),
               const Text(
                 'Create Your Account',
                 textAlign: TextAlign.center,
@@ -54,6 +74,13 @@ class _SignUpPageState extends State<SignUpPage> {
                 hint: 'Email',
                 icon: Icons.mail_outline,
               ),
+              if (widget.role == AccountRole.artist) ...[
+                const SizedBox(height: 14),
+                const AuthTextField(
+                  hint: 'Artist stage name',
+                  icon: Icons.mic_none_outlined,
+                ),
+              ],
               const SizedBox(height: 14),
               const AuthTextField(
                 hint: 'Password',
@@ -134,7 +161,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (context) => const LoginPage(),
+                          builder: (context) => LoginPage(role: widget.role),
                         ),
                       );
                     },
@@ -176,6 +203,14 @@ class _SignUpPageState extends State<SignUpPage> {
             ],
           ),
         ),
+            const Align(
+              alignment: Alignment.topLeft,
+              child: AuthBackButton(),
+            ),
+          ],
+        ),
+      ),
+      ],
       ),
     );
   }

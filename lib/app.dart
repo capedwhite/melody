@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:melody/pages/splash_page.dart';
+import 'package:melody/pages/onboarding_page.dart';
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -9,7 +10,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Melody',
-      home: const SplashPage(),
+      home: const OnboardingPage(),
     );
   }
 }
