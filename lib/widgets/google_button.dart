@@ -17,7 +17,7 @@ class GoogleButton extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(25),
             border: Border.all(color: AppColors.line),
           ),
           alignment: Alignment.center,

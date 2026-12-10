@@ -21,7 +21,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
   bool _obscure = true;
 
   static const OutlineInputBorder _border = OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(32)),
+    borderRadius: BorderRadius.all(Radius.circular(25)),
     borderSide: BorderSide(color: AppColors.accent, width: 1.4),
   );
 
