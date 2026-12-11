@@ -19,6 +19,24 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> {
   bool _rememberMe = true;
+  final _usernameKey = GlobalKey<AuthTextFieldState>();
+  final _emailKey = GlobalKey<AuthTextFieldState>();
+  final _stageNameKey = GlobalKey<AuthTextFieldState>();
+  final _passwordKey = GlobalKey<AuthTextFieldState>();
+  final _confirmPasswordKey = GlobalKey<AuthTextFieldState>();
+
+  bool _fieldsAreFilled() {
+    final checks = <bool>[
+      _usernameKey.currentState?.validate() ?? false,
+      _emailKey.currentState?.validate() ?? false,
+      _passwordKey.currentState?.validate() ?? false,
+      _confirmPasswordKey.currentState?.validate() ?? false,
+    ];
+    if (widget.role == AccountRole.artist) {
+      checks.add(_stageNameKey.currentState?.validate() ?? false);
+    }
+    return checks.every((isFilled) => isFilled);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,30 +83,35 @@ class _SignUpPageState extends State<SignUpPage> {
                 ),
               ),
               const SizedBox(height: 28),
-              const AuthTextField(
+              AuthTextField(
+                key: _usernameKey,
                 hint: 'Username',
                 icon: Icons.person_outline,
               ),
               const SizedBox(height: 14),
-              const AuthTextField(
+              AuthTextField(
+                key: _emailKey,
                 hint: 'Email',
                 icon: Icons.mail_outline,
               ),
               if (widget.role == AccountRole.artist) ...[
                 const SizedBox(height: 14),
-                const AuthTextField(
+                AuthTextField(
+                  key: _stageNameKey,
                   hint: 'Artist stage name',
                   icon: Icons.mic_none_outlined,
                 ),
               ],
               const SizedBox(height: 14),
-              const AuthTextField(
+              AuthTextField(
+                key: _passwordKey,
                 hint: 'Password',
                 icon: Icons.lock_outline,
                 isPassword: true,
               ),
               const SizedBox(height: 14),
-              const AuthTextField(
+              AuthTextField(
+                key: _confirmPasswordKey,
                 hint: 'Confirm Password',
                 icon: Icons.lock_outline,
                 isPassword: true,
@@ -143,7 +166,7 @@ class _SignUpPageState extends State<SignUpPage> {
               OnboardingButton(
                 label: 'Sign Up',
                 showArrow: false,
-                onPressed: () {},
+                onPressed: _fieldsAreFilled,
               ),
               const SizedBox(height: 16),
               Row(

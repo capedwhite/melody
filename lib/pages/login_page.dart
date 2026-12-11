@@ -20,6 +20,20 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   bool _rememberMe = true;
+  final _emailKey = GlobalKey<AuthTextFieldState>();
+  final _passwordKey = GlobalKey<AuthTextFieldState>();
+
+  void _logIn() {
+    final emailFilled = _emailKey.currentState?.validate() ?? false;
+    final passwordFilled = _passwordKey.currentState?.validate() ?? false;
+    if (!emailFilled || !passwordFilled) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => const MyDashboard(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +80,14 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
               const SizedBox(height: 28),
-              const AuthTextField(
+              AuthTextField(
+                key: _emailKey,
                 hint: 'Email or username',
                 icon: Icons.mail_outline,
               ),
               const SizedBox(height: 14),
-              const AuthTextField(
+              AuthTextField(
+                key: _passwordKey,
                 hint: 'Password',
                 icon: Icons.lock_outline,
                 isPassword: true,
@@ -126,13 +142,7 @@ class _LoginPageState extends State<LoginPage> {
               OnboardingButton(
                 label: 'Log In',
                 showArrow: false,
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => const MyDashboard(),
-                      ),
-                    );
-                  },
+                onPressed: _logIn,
               ),
               const SizedBox(height: 16),
               Row(

@@ -14,4 +14,5 @@ class AppColors {
   static const Color card = Color(0xFFFFF6D4);
   static const Color inactiveDot = Color(0xFFE6E1D6);
   static const Color white = Color(0xFFFFFFFF);
+  static const Color error = Color(0xFFD32F2F);
 }
