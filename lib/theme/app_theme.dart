@@ -109,6 +109,13 @@ ThemeData getApplicationTheme() {
         borderRadius: BorderRadius.circular(5),
       ),
     ),
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: AppColors.accent,
+      selectedItemColor: AppColors.title,
+      unselectedItemColor: AppColors.subtitle,
+      type: BottomNavigationBarType.fixed,
+      elevation: 8,
+    ),
     appBarTheme: const AppBarTheme(
       centerTitle: true,
       backgroundColor: AppColors.accent,
