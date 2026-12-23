@@ -19,23 +19,32 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> {
   bool _rememberMe = true;
-  final _usernameKey = GlobalKey<AuthTextFieldState>();
-  final _emailKey = GlobalKey<AuthTextFieldState>();
-  final _stageNameKey = GlobalKey<AuthTextFieldState>();
-  final _passwordKey = GlobalKey<AuthTextFieldState>();
-  final _confirmPasswordKey = GlobalKey<AuthTextFieldState>();
+  final _formKey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _stageNameController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
-  bool _fieldsAreFilled() {
-    final checks = <bool>[
-      _usernameKey.currentState?.validate() ?? false,
-      _emailKey.currentState?.validate() ?? false,
-      _passwordKey.currentState?.validate() ?? false,
-      _confirmPasswordKey.currentState?.validate() ?? false,
-    ];
-    if (widget.role == AccountRole.artist) {
-      checks.add(_stageNameKey.currentState?.validate() ?? false);
+  String? _validateRequired(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Fields cannot be empty';
     }
-    return checks.every((isFilled) => isFilled);
+    return null;
+  }
+
+  void _signUp() {
+    _formKey.currentState?.validate();
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _emailController.dispose();
+    _stageNameController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -61,7 +70,10 @@ class _SignUpPageState extends State<SignUpPage> {
           children: [
             SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-          child: Column(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Center(
@@ -84,37 +96,42 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: 28),
               AuthTextField(
-                key: _usernameKey,
+                controller: _usernameController,
                 hint: 'Username',
                 icon: Icons.person_outline,
+                validator: _validateRequired,
               ),
               const SizedBox(height: 14),
               AuthTextField(
-                key: _emailKey,
+                controller: _emailController,
                 hint: 'Email',
                 icon: Icons.mail_outline,
+                validator: _validateRequired,
               ),
               if (widget.role == AccountRole.artist) ...[
                 const SizedBox(height: 14),
                 AuthTextField(
-                  key: _stageNameKey,
+                  controller: _stageNameController,
                   hint: 'Artist stage name',
                   icon: Icons.mic_none_outlined,
+                  validator: _validateRequired,
                 ),
               ],
               const SizedBox(height: 14),
               AuthTextField(
-                key: _passwordKey,
+                controller: _passwordController,
                 hint: 'Password',
                 icon: Icons.lock_outline,
                 isPassword: true,
+                validator: _validateRequired,
               ),
               const SizedBox(height: 14),
               AuthTextField(
-                key: _confirmPasswordKey,
+                controller: _confirmPasswordController,
                 hint: 'Confirm Password',
                 icon: Icons.lock_outline,
                 isPassword: true,
+                validator: _validateRequired,
               ),
               const SizedBox(height: 18),
               Row(
@@ -166,7 +183,7 @@ class _SignUpPageState extends State<SignUpPage> {
               OnboardingButton(
                 label: 'Sign Up',
                 showArrow: false,
-                onPressed: _fieldsAreFilled,
+                onPressed: _signUp,
               ),
               const SizedBox(height: 16),
               Row(
@@ -224,6 +241,7 @@ class _SignUpPageState extends State<SignUpPage> {
               const SizedBox(height: 22),
               const Center(child: GoogleButton()),
             ],
+          ),
           ),
         ),
             const Align(

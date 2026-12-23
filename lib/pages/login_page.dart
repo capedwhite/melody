@@ -20,19 +20,32 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   bool _rememberMe = true;
-  final _emailKey = GlobalKey<AuthTextFieldState>();
-  final _passwordKey = GlobalKey<AuthTextFieldState>();
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  String? _validateRequired(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Fields cannot be empty';
+    }
+    return null;
+  }
 
   void _logIn() {
-    final emailFilled = _emailKey.currentState?.validate() ?? false;
-    final passwordFilled = _passwordKey.currentState?.validate() ?? false;
-    if (!emailFilled || !passwordFilled) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => const MyDashboard(),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -57,7 +70,10 @@ class _LoginPageState extends State<LoginPage> {
           children: [
             SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-          child: Column(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
           const Center(
@@ -81,16 +97,18 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 28),
               AuthTextField(
-                key: _emailKey,
+                controller: _emailController,
                 hint: 'Email or username',
                 icon: Icons.mail_outline,
+                validator: _validateRequired,
               ),
               const SizedBox(height: 14),
               AuthTextField(
-                key: _passwordKey,
+                controller: _passwordController,
                 hint: 'Password',
                 icon: Icons.lock_outline,
                 isPassword: true,
+                validator: _validateRequired,
               ),
               const SizedBox(height: 18),
               Row(
@@ -200,6 +218,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 22),
               const Center(child: GoogleButton()),
             ],
+          ),
           ),
         ),
             const Align(
