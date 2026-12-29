@@ -1,7 +1,29 @@
 /// Dummy records shaped like API/database responses.
 /// Replace these maps with real JSON later; keep the same keys.
 const Map<String, dynamic> homeDummyData = {
-  'userName': 'Smarika',
+  'moodMixes': [
+    {
+      'id': 'mix-1',
+      'badge': 'Made for You',
+      'title': 'Your Mood Mix',
+      'subtitle': 'A personalised playlist just for you',
+      'imageUrl': null,
+    },
+    {
+      'id': 'mix-2',
+      'badge': 'Made for You',
+      'title': 'Evening Calm',
+      'subtitle': 'Soft songs for a slower night',
+      'imageUrl': null,
+    },
+    {
+      'id': 'mix-3',
+      'badge': 'Made for You',
+      'title': 'Focus Flow',
+      'subtitle': 'Steady tracks to keep you going',
+      'imageUrl': null,
+    },
+  ],
   'playlists': [
     {
       'id': 'playlist-1',
@@ -12,7 +34,7 @@ const Map<String, dynamic> homeDummyData = {
     {
       'id': 'playlist-2',
       'title': 'late night',
-      'songCount': 32,
+      'songCount': 52,
       'imageUrl': null,
     },
     {
