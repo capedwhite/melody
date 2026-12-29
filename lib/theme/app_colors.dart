@@ -4,7 +4,7 @@ class AppColors {
   const AppColors._();
 
   static const Color accent = Color(0xFFF6D15A);
-  static const Color background = Color(0xFFFFFBF5);
+  static const Color background = Color(0xFFFFFEFD);
   static const Color title = Color(0xFF1A1A1A);
   static const Color subtitle = Color(0xFF434343);
   static const Color description = Color(0xFF4A4A4A);
