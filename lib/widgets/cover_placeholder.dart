@@ -1,25 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:melody/theme/app_colors.dart';
 
-/// Empty image slot that keeps the layout size.
-/// Replace the inner [ColoredBox] with the real image later, for example:
-/// Image.network(imageUrl) or Image.asset('assets/images/...').
 class CoverPlaceholder extends StatelessWidget {
   const CoverPlaceholder({
     super.key,
     required this.width,
     required this.height,
-    this.borderRadius = 14,
+    this.imageUrl,
+    this.borderRadius = 22,
     this.circle = false,
   });
 
   final double width;
   final double height;
+  final String? imageUrl;
   final double borderRadius;
   final bool circle;
 
   @override
   Widget build(BuildContext context) {
+    final url = imageUrl;
     return Container(
       width: width,
       height: height,
@@ -29,8 +29,15 @@ class CoverPlaceholder extends StatelessWidget {
         borderRadius: circle ? null : BorderRadius.circular(borderRadius),
       ),
       clipBehavior: Clip.antiAlias,
-      // Replace this empty box with the image.
-      child: const ColoredBox(color: AppColors.card),
+      child: url == null || url.isEmpty
+          ? const ColoredBox(color: AppColors.card)
+          : Image.network(
+              url,
+              width: width,
+              height: height,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.card),
+            ),
     );
   }
 }

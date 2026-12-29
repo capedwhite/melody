@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:melody/data/home_repository.dart';
-import 'package:melody/models/home_feed.dart';
+import 'package:melody/data/dummy/home_dummy_data.dart';
 import 'package:melody/theme/app_colors.dart';
 import 'package:melody/widgets/cover_placeholder.dart';
 import 'package:melody/widgets/melody_logo.dart';
@@ -13,165 +12,156 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final _repository = HomeRepository();
-  late final Future<HomeFeed> _feedFuture;
+  final _bannerController = PageController(viewportFraction: 0.92);
+  int _bannerIndex = 0;
+
+  List<Map<String, dynamic>> get _moodMixes =>
+      (homeDummyData['moodMixes'] as List<dynamic>).cast<Map<String, dynamic>>();
+
+  List<Map<String, dynamic>> get _playlists =>
+      (homeDummyData['playlists'] as List<dynamic>).cast<Map<String, dynamic>>();
+
+  List<Map<String, dynamic>> get _recentlyPlayed =>
+      (homeDummyData['recentlyPlayed'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+
+  List<Map<String, dynamic>> get _topPicks =>
+      (homeDummyData['topPicks'] as List<dynamic>).cast<Map<String, dynamic>>();
+
+  List<Map<String, dynamic>> get _upcomingArtists =>
+      (homeDummyData['upcomingArtists'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
 
   @override
-  void initState() {
-    super.initState();
-    _feedFuture = _repository.fetchHomeFeed();
-  }
-
-  String get _greeting {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning,';
-    if (hour < 17) return 'Good afternoon,';
-    return 'Good evening,';
+  void dispose() {
+    _bannerController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: FutureBuilder<HomeFeed>(
-        future: _feedFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.accent),
-            );
-          }
-          if (snapshot.hasError || snapshot.data == null) {
-            return const Center(
-              child: Text(
-                'Could not load home.',
-                style: TextStyle(color: AppColors.subtitle),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _HomeHeader(),
+            const SizedBox(height: 18),
+            const _HomeSearchField(),
+            const SizedBox(height: 26),
+            _SectionHeader(
+              title: 'Made for You',
+              actionLabel: 'View more',
+              showSparkle: true,
+              onAction: () {},
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 188,
+              child: PageView.builder(
+                controller: _bannerController,
+                itemCount: _moodMixes.length,
+                onPageChanged: (index) => setState(() => _bannerIndex = index),
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: _MoodMixBanner(mix: _moodMixes[index]),
+                  );
+                },
               ),
-            );
-          }
-          return _HomeContent(
-            feed: snapshot.data!,
-            greeting: _greeting,
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _HomeContent extends StatelessWidget {
-  const _HomeContent({
-    required this.feed,
-    required this.greeting,
-  });
-
-  final HomeFeed feed;
-  final String greeting;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _HomeHeader(),
-          const SizedBox(height: 22),
-          Text(
-            greeting,
-            style: const TextStyle(
-              color: AppColors.hint,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${feed.userName} ☀',
-            style: const TextStyle(
-              color: AppColors.title,
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < _moodMixes.length; i++)
+                  Container(
+                    width: i == _bannerIndex ? 16 : 7,
+                    height: 7,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: i == _bannerIndex
+                          ? AppColors.link
+                          : AppColors.inactiveDot,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+              ],
             ),
-          ),
-          const SizedBox(height: 4),
-
-          const SizedBox(height: 18),
-          const _HomeSearchField(),
-          const SizedBox(height: 14),
-
-          const SizedBox(height: 26),
-          _SectionHeader(
-            title: 'Your Playlists',
-            actionLabel: 'View more',
-            onAction: () {},
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 168,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: feed.playlists.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 14),
-              itemBuilder: (context, index) {
-                return _PlaylistCard(playlist: feed.playlists[index]);
-              },
+            const SizedBox(height: 26),
+            _SectionHeader(
+              title: 'Your Playlists',
+              actionLabel: 'View more',
+              onAction: () {},
             ),
-          ),
-          const SizedBox(height: 26),
-          _SectionHeader(
-            title: 'Recently Played',
-            actionLabel: 'See all',
-            showChevron: true,
-            onAction: () {},
-          ),
-          const SizedBox(height: 8),
-          ...feed.recentlyPlayed.map(_RecentlyPlayedTile.new),
-          const SizedBox(height: 18),
-          _SectionHeader(
-            title: 'Top Picks for You',
-            actionLabel: 'View more',
-            onAction: () {},
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 196,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: feed.topPicks.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 14),
-              itemBuilder: (context, index) {
-                return _TopPickCard(pick: feed.topPicks[index]);
-              },
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 196,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _playlists.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 14),
+                itemBuilder: (context, index) {
+                  return _PlaylistCard(playlist: _playlists[index]);
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: 26),
-          _SectionHeader(
-            title: 'Upcoming Artists',
-            actionLabel: 'View more',
-            onAction: () {},
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Hidden gems, similar to what you love.',
-            style: TextStyle(
-              color: AppColors.hint,
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
+            const SizedBox(height: 26),
+            _SectionHeader(
+              title: 'Recently Played',
+              actionLabel: 'See all',
+              onAction: () {},
             ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 108,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: feed.upcomingArtists.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 16),
-              itemBuilder: (context, index) {
-                return _ArtistAvatar(artist: feed.upcomingArtists[index]);
-              },
+            const SizedBox(height: 8),
+            ..._recentlyPlayed.map(_RecentlyPlayedTile.new),
+            const SizedBox(height: 18),
+            _SectionHeader(
+              title: 'Top Picks for You',
+              actionLabel: 'View more',
+              onAction: () {},
             ),
-          ),
-        ],
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 210,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _topPicks.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 14),
+                itemBuilder: (context, index) {
+                  return _TopPickCard(pick: _topPicks[index]);
+                },
+              ),
+            ),
+            const SizedBox(height: 26),
+            _SectionHeader(
+              title: 'Upcoming Artists',
+              actionLabel: 'View more',
+              onAction: () {},
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Hidden gems, similar to what you love.',
+              style: TextStyle(
+                color: AppColors.hint,
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 108,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _upcomingArtists.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 16),
+                itemBuilder: (context, index) {
+                  return _ArtistAvatar(artist: _upcomingArtists[index]);
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -182,33 +172,33 @@ class _HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const MelodyLogo(
-          color: AppColors.accent,
-          height: 22,
-        ),
-        const SizedBox(width: 6),
-
-        const Spacer(),
-        IconButton(
-          onPressed: () {},
-          icon: const Icon(
-            Icons.notifications_none_rounded,
-            color: AppColors.title,
-          ),
-        ),
-        Container(
-          width: 36,
-          height: 36,
-          decoration: const BoxDecoration(
+    return SizedBox(
+      height: 44,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          const MelodyLogo(
             color: AppColors.accent,
-            shape: BoxShape.circle,
+            height: 28,
           ),
-          clipBehavior: Clip.antiAlias,
-          // Replace this empty profile slot with the user image.
-        ),
-      ],
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: AppColors.accent,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.notifications_none_rounded,
+                color: AppColors.title,
+                size: 22,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -226,40 +216,43 @@ class _HomeSearchField extends StatelessWidget {
         fillColor: AppColors.card,
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(32),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(32),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.2),
+          borderRadius: BorderRadius.circular(32),
+          borderSide: const BorderSide(color: AppColors.link, width: 1.2),
         ),
       ),
     );
   }
 }
 
-
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({
     required this.title,
     required this.actionLabel,
     required this.onAction,
-    this.showChevron = false,
+    this.showSparkle = false,
   });
 
   final String title;
   final String actionLabel;
   final VoidCallback onAction;
-  final bool showChevron;
+  final bool showSparkle;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
+        if (showSparkle) ...[
+          const Icon(Icons.auto_awesome, size: 18, color: AppColors.link),
+          const SizedBox(width: 6),
+        ],
         Text(
           title,
           style: const TextStyle(
@@ -281,12 +274,11 @@ class _SectionHeader extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              if (showChevron)
-                const Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: AppColors.link,
-                ),
+              const Icon(
+                Icons.arrow_forward,
+                size: 16,
+                color: AppColors.link,
+              ),
             ],
           ),
         ),
@@ -295,58 +287,183 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+class _MoodMixBanner extends StatelessWidget {
+  const _MoodMixBanner({required this.mix});
+
+  final Map<String, dynamic> mix;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CoverPlaceholder(
+            width: double.infinity,
+            height: double.infinity,
+            borderRadius: 28,
+            imageUrl: mix['imageUrl'] as String?,
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x33000000),
+                  Color(0x99000000),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0x66000000),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome,
+                        size: 14,
+                        color: AppColors.white,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        mix['badge'] as String,
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  mix['title'] as String,
+                  style: const TextStyle(
+                    color: AppColors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  mix['subtitle'] as String,
+                  style: const TextStyle(
+                    color: AppColors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 16,
+            bottom: 16,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: AppColors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.play_arrow_rounded,
+                color: AppColors.title,
+                size: 28,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PlaylistCard extends StatelessWidget {
   const _PlaylistCard({required this.playlist});
 
-  final PlaylistItem playlist;
+  final Map<String, dynamic> playlist;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 112,
+      width: 124,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Replace this playlist cover with the real image.
-          const CoverPlaceholder(width: 112, height: 112),
-          const SizedBox(height: 8),
-          Text(
-            playlist.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.title,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+          Stack(
+            children: [
+              CoverPlaceholder(
+                width: 124,
+                height: 124,
+                borderRadius: 22,
+                imageUrl: playlist['imageUrl'] as String?,
+              ),
+              Positioned(
+                right: 8,
+                bottom: 8,
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: const BoxDecoration(
+                    color: AppColors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.play_arrow_rounded,
+                    size: 18,
+                    color: AppColors.title,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  '${playlist.songCount} songs',
+                  playlist['title'] as String,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.hint,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w400,
+                    color: AppColors.title,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              Container(
-                width: 18,
-                height: 18,
-                decoration: const BoxDecoration(
-                  color: AppColors.accent,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.play_arrow,
-                  size: 12,
-                  color: AppColors.title,
-                ),
+              const Icon(
+                Icons.more_vert,
+                size: 16,
+                color: AppColors.hint,
               ),
             ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${playlist['songCount']} songs',
+            style: const TextStyle(
+              color: AppColors.hint,
+              fontSize: 11,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ],
       ),
@@ -357,7 +474,7 @@ class _PlaylistCard extends StatelessWidget {
 class _RecentlyPlayedTile extends StatelessWidget {
   const _RecentlyPlayedTile(this.song);
 
-  final SongItem song;
+  final Map<String, dynamic> song;
 
   @override
   Widget build(BuildContext context) {
@@ -365,11 +482,11 @@ class _RecentlyPlayedTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          // Replace this song thumbnail with the real image.
-          const CoverPlaceholder(
-            width: 48,
-            height: 48,
-            borderRadius: 8,
+          CoverPlaceholder(
+            width: 52,
+            height: 52,
+            borderRadius: 16,
+            imageUrl: song['imageUrl'] as String?,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -377,7 +494,7 @@ class _RecentlyPlayedTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  song.title,
+                  song['title'] as String,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -388,7 +505,7 @@ class _RecentlyPlayedTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  song.artist,
+                  song['artist'] as String,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -401,7 +518,7 @@ class _RecentlyPlayedTile extends StatelessWidget {
             ),
           ),
           Text(
-            song.duration,
+            song['duration'] as String,
             style: const TextStyle(
               color: AppColors.hint,
               fontSize: 12,
@@ -425,20 +542,24 @@ class _RecentlyPlayedTile extends StatelessWidget {
 class _TopPickCard extends StatelessWidget {
   const _TopPickCard({required this.pick});
 
-  final PlaylistItem pick;
+  final Map<String, dynamic> pick;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 132,
+      width: 140,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Replace this top-pick cover with the real image.
-          const CoverPlaceholder(width: 132, height: 132),
+          CoverPlaceholder(
+            width: 140,
+            height: 140,
+            borderRadius: 22,
+            imageUrl: pick['imageUrl'] as String?,
+          ),
           const SizedBox(height: 8),
           Text(
-            pick.title,
+            pick['title'] as String,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -447,10 +568,10 @@ class _TopPickCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          if (pick.subtitle != null) ...[
+          if (pick['subtitle'] != null) ...[
             const SizedBox(height: 2),
             Text(
-              pick.subtitle!,
+              pick['subtitle'] as String,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -461,7 +582,7 @@ class _TopPickCard extends StatelessWidget {
             ),
           ],
           Text(
-            '${pick.songCount} songs',
+            '${pick['songCount']} songs',
             style: const TextStyle(
               color: AppColors.hint,
               fontSize: 11,
@@ -477,7 +598,7 @@ class _TopPickCard extends StatelessWidget {
 class _ArtistAvatar extends StatelessWidget {
   const _ArtistAvatar({required this.artist});
 
-  final ArtistItem artist;
+  final Map<String, dynamic> artist;
 
   @override
   Widget build(BuildContext context) {
@@ -485,15 +606,15 @@ class _ArtistAvatar extends StatelessWidget {
       width: 76,
       child: Column(
         children: [
-          // Replace this artist photo with the real image.
-          const CoverPlaceholder(
+          CoverPlaceholder(
             width: 72,
             height: 72,
             circle: true,
+            imageUrl: artist['imageUrl'] as String?,
           ),
           const SizedBox(height: 8),
           Text(
-            artist.name,
+            artist['name'] as String,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

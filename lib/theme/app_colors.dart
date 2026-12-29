@@ -11,7 +11,7 @@ class AppColors {
   static const Color hint = Color(0xFF6E6C6C);
   static const Color link = Color(0xFFD4A017);
   static const Color line = Color(0xFFE6E6E6);
-  static const Color card = Color(0xFFFFF6D4);
+  static const Color card = Color(0xFFF1EFE7);
   static const Color inactiveDot = Color(0xFFE6E1D6);
   static const Color white = Color(0xFFFFFFFF);
   static const Color error = Color(0xFFD32F2F);

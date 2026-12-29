@@ -110,11 +110,11 @@ ThemeData getApplicationTheme() {
       ),
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      backgroundColor: AppColors.accent,
+      backgroundColor: AppColors.white,
       selectedItemColor: AppColors.title,
-      unselectedItemColor: AppColors.subtitle,
+      unselectedItemColor: AppColors.hint,
       type: BottomNavigationBarType.fixed,
-      elevation: 8,
+      elevation: 0,
     ),
     appBarTheme: const AppBarTheme(
       centerTitle: true,
