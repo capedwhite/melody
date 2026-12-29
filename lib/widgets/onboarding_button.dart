@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:melody/theme/app_colors.dart';
 
 class OnboardingButton extends StatelessWidget {
   const OnboardingButton({
@@ -20,17 +19,6 @@ class OnboardingButton extends StatelessWidget {
       height: 58,
       child: ElevatedButton(
         onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: AppColors.title,
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          shape: const StadiumBorder(),
-          textStyle: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
         child: showArrow
             ? Row(
                 mainAxisAlignment: MainAxisAlignment.center,

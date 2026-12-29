@@ -24,16 +24,6 @@ class AuthTextField extends StatefulWidget {
 class _AuthTextFieldState extends State<AuthTextField> {
   bool _obscure = true;
 
-  static const OutlineInputBorder _border = OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(25)),
-    borderSide: BorderSide(color: AppColors.accent, width: 1.4),
-  );
-
-  static const OutlineInputBorder _errorBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(25)),
-    borderSide: BorderSide(color: AppColors.error, width: 1.4),
-  );
-
   @override
   Widget build(BuildContext context) {
     return TextFormField(
@@ -47,19 +37,8 @@ class _AuthTextFieldState extends State<AuthTextField> {
       ),
       decoration: InputDecoration(
         hintText: widget.hint,
-        errorStyle: const TextStyle(
-          color: AppColors.error,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-        ),
-        hintStyle: const TextStyle(
-          color: AppColors.hint,
-          fontSize: 15,
-          fontWeight: FontWeight.w400,
-        ),
         prefixIcon: Icon(
           widget.icon,
-          color: AppColors.hint,
           size: 22,
         ),
         suffixIcon: widget.isPassword
@@ -69,19 +48,10 @@ class _AuthTextFieldState extends State<AuthTextField> {
                   _obscure
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
-                  color: AppColors.hint,
                   size: 22,
                 ),
               )
             : null,
-        filled: true,
-        fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 18),
-        border: _border,
-        enabledBorder: _border,
-        focusedBorder: _border,
-        errorBorder: _errorBorder,
-        focusedErrorBorder: _errorBorder,
       ),
     );
   }
