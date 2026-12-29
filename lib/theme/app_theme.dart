@@ -13,6 +13,7 @@ const OutlineInputBorder _fieldErrorBorder = OutlineInputBorder(
 
 ThemeData getApplicationTheme() {
   return ThemeData(
+    fontFamily: 'Poppins',
     useMaterial3: true,
     colorScheme: const ColorScheme.light(
       primary: AppColors.accent,
